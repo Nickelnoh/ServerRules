@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Правила сервера Re:MINE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0c0714;
+            background-image: radial-gradient(ellipse at top, #1a1030 0%, #0c0714 60%);
+            color: #d4c5e8;
+            font-family: 'Montserrat', 'Segoe UI', Tahoma, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(1px 1px at 20% 30%, rgba(180,130,255,0.3), transparent),
+                radial-gradient(1px 1px at 50% 70%, rgba(255,200,100,0.3), transparent),
+                radial-gradient(1px 1px at 80% 20%, rgba(180,130,255,0.2), transparent),
+                radial-gradient(1px 1px at 40% 80%, rgba(255,200,100,0.2), transparent),
+                radial-gradient(1px 1px at 70% 50%, rgba(200,150,255,0.3), transparent),
+                radial-gradient(1px 1px at 10% 60%, rgba(255,180,80,0.2), transparent);
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(20, 12, 35, 0.85);
+            border-radius: 16px;
+            padding: 50px 50px;
+            box-shadow: 0 0 50px rgba(150, 100, 255, 0.1), 0 0 100px rgba(150, 100, 255, 0.05);
+            border: 1px solid #3a2a55;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(4px);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #3a2a55;
+            position: relative;
+        }
+        .header::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #b488ff, #ffc864, #b488ff, transparent);
+        }
+        .header h1 {
+            color: #e8d5ff;
+            font-size: 32px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(180, 136, 255, 0.5);
+            font-weight: 400;
+        }
+        .header .subtitle {
+            color: #b488ff;
+            font-size: 16px;
+            margin-top: 12px;
+            letter-spacing: 4px;
+            font-style: italic;
+        }
+        .flourish {
+            text-align: center;
+            color: #3a2a55;
+            font-size: 24px;
+            letter-spacing: 8px;
+            margin: 25px 0;
+        }
+        .schedule {
+            background: rgba(25, 16, 40, 0.6);
+            border: 1px solid #4a3568;
+            border-radius: 10px;
+            padding: 22px 28px;
+            margin: 0 0 30px 0;
+            text-align: center;
+        }
+        .schedule h2 {
+            color: #ffc864;
+            font-size: 18px;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+        .schedule-row {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .schedule-item {
+            text-align: center;
+            min-width: 170px;
+        }
+        .schedule-day {
+            color: #b488ff;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .schedule-time {
+            color: #e8d5ff;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .schedule-note {
+            color: #8a7aa8;
+            font-size: 12px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        details.rule-item {
+            background: rgba(25, 16, 40, 0.6);
+            border-left: 3px solid #6a4c93;
+            margin: 12px 0;
+            border-radius: 0 10px 10px 0;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        details.rule-item:hover {
+            border-left-color: #c9a0ff;
+            box-shadow: 0 0 20px rgba(150, 100, 255, 0.1);
+        }
+        details.rule-item summary {
+            padding: 20px 24px;
+            outline: none;
+            list-style: none;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            color: #cfc0e8;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+        details.rule-item summary::-webkit-details-marker {
+            display: none;
+        }
+        details.rule-item summary::before {
+            content: "✦";
+            color: #c9a0ff;
+            font-size: 14px;
+            flex-shrink: 0;
+            margin-top: 3px;
+            transition: 0.3s;
+            text-shadow: 0 0 8px rgba(200, 160, 255, 0.6);
+        }
+        details.rule-item[open] summary::before {
+            content: "✧";
+            color: #ffc864;
+            text-shadow: 0 0 10px rgba(255, 200, 100, 0.7);
+        }
+        details.rule-item summary .rule-num {
+            color: #ffc864;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+            min-width: 45px;
+        }
+        details.rule-item summary .rule-brief {
+            color: #cfc0e8;
+        }
+        .rule-detail {
+            padding: 0 24px 22px 65px;
+            font-size: 15px;
+            line-height: 1.9;
+            color: #c0b0dc;
+            border-top: 1px dashed #2a1a3a;
+            margin: 0 24px 0 24px;
+            padding-top: 18px;
+        }
+        .rule-detail .explanation {
+            margin-bottom: 14px;
+            font-style: italic;
+            color: #c8bce0;
+        }
+        .rule-detail .punishment {
+            background: rgba(255, 107, 138, 0.1);
+            border-left: 3px solid #ff6b8a;
+            padding: 10px 18px;
+            border-radius: 0 8px 8px 0;
+            color: #ff6b8a;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            font-size: 14px;
+            font-style: normal;
+        }
+        .highlight {
+            color: #ff6b8a;
+            font-weight: 700;
+        }
+        .role-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 10px 0;
+        }
+        .role-list li {
+            padding: 6px 0;
+            font-style: normal;
+        }
+        .role-creator {
+            color: #c084fc;
+            font-weight: 700;
+        }
+        .role-headmod {
+            color: #ef4444;
+            font-weight: 700;
+        }
+        .role-jrmod {
+            color: #f97316;
+            font-weight: 700;
+        }
+        .role-player {
+            color: #e2e8f0;
+            font-weight: 700;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #2a1a3a;
+            color: #6a4c93;
+            font-size: 15px;
+            letter-spacing: 2px;
+            font-style: italic;
+        }
+        .footer .date {
+            color: #ffc864;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .footer .motto {
+            color: #e8d5ff;
+            font-size: 18px;
+            letter-spacing: 4px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            overflow-x: hidden;
+            animation: pageFadeIn 1.15s ease-out both;
+        }
+        .entry-veil {
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 50% 45%, rgba(170, 115, 255, 0.14), transparent 20%),
+                linear-gradient(180deg, rgba(6, 4, 10, 0.98), rgba(10, 6, 18, 0.94));
+            animation: veilReveal 1.55s cubic-bezier(.19, 1, .22, 1) forwards;
+        }
+        .fog-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .fog {
+            position: absolute;
+            inset: -20%;
+            opacity: 0.32;
+            filter: blur(28px);
+            will-change: transform, opacity;
+            background:
+                radial-gradient(ellipse at 18% 35%, rgba(153, 92, 255, 0.18), transparent 36%),
+                radial-gradient(ellipse at 68% 24%, rgba(98, 57, 180, 0.16), transparent 34%),
+                radial-gradient(ellipse at 54% 76%, rgba(255, 107, 138, 0.08), transparent 32%);
+            animation: fogDrift 22s ease-in-out infinite alternate;
+        }
+        .fog-b {
+            opacity: 0.22;
+            filter: blur(42px);
+            transform: scale(1.15);
+            animation-duration: 32s;
+            animation-delay: -8s;
+        }
+        .fog-c {
+            opacity: 0.16;
+            filter: blur(56px);
+            transform: scale(1.35);
+            animation-duration: 44s;
+            animation-delay: -16s;
+        }
+        .container {
+            animation: siteEnter 1.05s cubic-bezier(.19, 1, .22, 1) 0.18s both;
+            will-change: transform, opacity, filter;
+        }
+        .header h1,
+        .header .subtitle,
+        .schedule,
+        details.rule-item,
+        .footer {
+            animation: contentRise 0.9s ease-out both;
+        }
+        .header h1 { animation-delay: 0.32s; }
+        .header .subtitle { animation-delay: 0.42s; }
+        .schedule { animation-delay: 0.52s; }
+        details.rule-item { animation-delay: 0.62s; }
+        .footer { animation-delay: 0.8s; }
+        details.rule-item[open] {
+            box-shadow: 0 0 24px rgba(180, 136, 255, 0.13), inset 0 0 18px rgba(255, 200, 100, 0.025);
+        }
+        details.rule-item[open] .rule-detail {
+            animation: detailReveal 0.35s ease-out both;
+        }
+        @keyframes pageFadeIn {
+            from { background-color: #050308; }
+            to { background-color: #0c0714; }
+        }
+        @keyframes veilReveal {
+            0% { opacity: 1; }
+            72% { opacity: 0.95; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        @keyframes siteEnter {
+            0% { opacity: 0; transform: translateY(28px) scale(0.985); filter: blur(10px); }
+            70% { opacity: 1; filter: blur(0); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes contentRise {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes detailReveal {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fogDrift {
+            0% { transform: translate3d(-3%, -2%, 0) scale(1); opacity: 0.18; }
+            50% { transform: translate3d(3%, 2%, 0) scale(1.08); opacity: 0.34; }
+            100% { transform: translate3d(-1%, 4%, 0) scale(1.12); opacity: 0.24; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+                border-radius: 10px;
+            }
+            .header h1 {
+                font-size: 24px;
+                letter-spacing: 1px;
+            }
+            .header .subtitle {
+                font-size: 13px;
+                letter-spacing: 2px;
+            }
+            .schedule-row {
+                gap: 20px;
+            }
+            .schedule-time {
+                font-size: 16px;
+            }
+            details.rule-item summary {
+                font-size: 14px;
+                padding: 16px 16px;
+            }
+            .rule-detail {
+                font-size: 13px;
+                padding: 0 16px 16px 45px;
+                margin: 0 16px 0 16px;
+            }
+            .satella-apparition {
+                width: 140px;
+                height: 280px;
+            }
+            .satella-whisper {
+                font-size: 12px;
+                letter-spacing: 0.28em;
+                bottom: 5%;
+            }
+            .hand {
+                opacity: 0.04;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="entry-veil" aria-hidden="true"></div>
+    <div class="fog-bg" aria-hidden="true">
+        <div class="fog fog-a"></div>
+        <div class="fog fog-b"></div>
+        <div class="fog fog-c"></div>
+    </div>
+    <div class="container">
+        <div class="header">
+            <h1>‼️ ПРАВИЛА СЕРВЕРА: [Re:MINE] ‼️</h1>
+            <div class="subtitle">— Возвращение в этот мир с нуля —</div>
+        </div>
+
+        <div class="schedule">
+            <h2>🕒 ВРЕМЯ РАБОТЫ СЕРВЕРА</h2>
+            <div class="schedule-row">
+                <div class="schedule-item">
+                    <div class="schedule-day">БУДНИЕ ДНИ</div>
+                    <div class="schedule-time">00:00 – 17:00</div>
+                </div>
+                <div class="schedule-item">
+                    <div class="schedule-day">ВЫХОДНЫЕ</div>
+                    <div class="schedule-time">03:00 – 20:00</div>
+                </div>
+            </div>
+            <div class="schedule-note">Время московское (MSK, UTC+3)</div>
+        </div>
+
+        <div class="flourish">❧</div>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[1.1]</span>
+                <span class="rule-brief">Администрация сервера не несёт какой-либо ответственности за ваши действия на сервере, а также за любые учётные записи/аккаунты.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Мы обязаны обеспечить комфортный игровой процесс согласно правилам, но не более того.)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[1.2]</span>
+                <span class="rule-brief">Тяжесть наказания всегда соразмерна преступлению. Наказание выбирается админом на его усмотрение в рамках определённого инцидента.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Админы всегда желают досконально разобраться в произошедшем и выяснить детали, которые помогут вынести справедливый приговор.)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[1.3]</span>
+                <span class="rule-brief">Запрещена дезинформация игроков с целью нанести ущерб или извлечь выгоду.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Мне админы сказали сломать твою базу, а ты знал, что... [Вредные советы] Отдай мне свою алмазную кирку, а я тебе дам зачарованное яблоко [обман/мошенничество].)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО БАНА НА СУТКИ С ВОЗМЕЩЕНИЕМ УЩЕРБА (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[1.4]</span>
+                <span class="rule-brief">Спам и офтоп в чате сервера недопустим. Нельзя отправлять более трёх одинаковых сообщений подряд или засорять чат бессмысленными вбросами, которые мешают общению других игроков.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(676767676767676767, вадлжбтавадл, Админы лохи, сервер говно, нигер нигер нигер, гитлер, я покакал и т.д. и т.п...)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО ПЕРМАНЕНТНОГО МУТА (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[1.5]</span>
+                <span class="rule-brief">Распространение чужой личной информации, использование скина и никнейма другого игрока, который не давал на это согласие, строго наказуемо.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Сюда же относится и плагиат действий/построек, кража интеллектуальной собственности, идентичности, характера, личности.)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО ПЕРМАНЕНТНОГО БАНА (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[1.6]</span>
+                <span class="rule-brief">Запрещается намеренно мешать игровому процессу других игроков.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Все возможные провокации, которые раздражают и создают препятствие для перемещения или для выполнения того или иного действия.)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО БАНА НА СУТКИ ИЛИ КОМПЕНСАЦИЯ МОРАЛЬНОГО ВРЕДА (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[1.7]</span>
+                <span class="rule-brief">Попрошайничество и реклама не должны присутствовать в каком-либо виде на сервере или в чате.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Хотите прорекламировать казино? Поклянчить деньги? Или, может, построить арт-объект с размещённой рекламой? Использовать для рекламы никнейм? Не выйдет. Запрещена настойчивая и явная реклама чего-либо.)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО ПЕРМАНЕНТНОГО БАНА (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[1.8]</span>
+                <span class="rule-brief">Разрушение чужих построек, причинение вреда имуществу, воровство, изменение процессов, порядков и свойств вещей под запретом.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Нагромождение блоков, строительство писек и свастик сюда тоже относится, и не имеет значения, где они находятся: над базой, внутри неё, на территории или же под землёй.)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО БАНА НА НЕДЕЛЮ С КОМПЕНСАЦИЕЙ УЩЕРБА (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[1.9]</span>
+                <span class="rule-brief">Запрещено убийство игроков в принципе как явление. Однако не запрещено наносить урон и эффекты, результатом которых в конечном итоге не последует смерть.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Даже если вы напрямую не убивали, но были решающим фактором смерти, то это вас не спасёт.)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО КОМПЕНСАЦИИ УЩЕРБА (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.0]</span>
+                <span class="rule-brief">Любые постройки, механизмы, ловушки и т.д., которые созданы для дестабилизации сервера, игрового процесса, нанесения морального/физического вреда игрокам, запрещены.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Строить лаг-машину и какую-нибудь «смешную» ловушку для игроков, а также заниматься багоюзом — не лучшая идея...)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО БАНА НА СУТКИ ИЛИ КОМПЕНСАЦИИ РЕСУРСАМИ (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.1]</span>
+                <span class="rule-brief">Строжайше запрещено использование любых читов, модификаций, плагинов, клиентов, которые дают любое, даже минимальное, преимущество над другими игроками. Кроме самых безобидных.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Если вы не уверены, сообщите название админу, и он проверит законность его использования на данном сервере.)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: БАН ОТ СУТОК ДО ПЕРМАНЕНТНОГО БАНА (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.2]</span>
+                <span class="rule-brief">Проникновение, посещение и установление точки спавна на частной территории без согласия владельца квалифицируется как нарушение и считается таковым, если с момента совершения действия прошло более минуты.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Однако всё это можно делать в непосредственной близости от базы.)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО БАНА НА СУТКИ (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.3]</span>
+                <span class="rule-brief">Строительство рядом с местом проживания другого игрока запрещено, если строительство происходит ближе чем 50 блоков от ближайшего сооружения.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Нельзя загораживать своими постройками или объектами другие, намеренно портить эстетический вид биома и близлежащих территорий рядом с чьим-либо домом/постройкой.)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО БАНА НА НЕСКОЛЬКО ДНЕЙ (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.4]</span>
+                <span class="rule-brief">Крайние мелкие кражи, разрушения и любые противоправные действия, которые были совершены случайно и только в первый раз, не наказуемы, опять же, если были по своей силе крайне незначительны.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Если вы пооткрываете несколько дверей, убьёте одну-две коровы, сломаете несколько факелов, поставите блок земли там, где его быть не должно, переместите ресурсы с места на место, выключите или включите что-либо, запустите или выпустите на базу мобов, благодаря вам на территории взорвётся крипер. Всё это относится к мелкому хулиганству.)</div>
+                <div class="punishment">[НАКАЗАНИЕ]: ОТ ПРЕДУПРЕЖДЕНИЯ ДО ВОЗМЕЩЕНИЯ УЩЕРБА (!)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.5]</span>
+                <span class="rule-brief">Любой игрок имеет право подать жалобу, делать предложения, спрашивать, сообщать о нарушениях правил сервера, а также уведомлять администрацию о подозрениях на всё, что кажется ему несправедливым/незаконным.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Обратиться можно в личные сообщения любому администратору в @Telegram. Время реакции по существу сказанного [стандартная универсальная процедура] не более 5 часов с момента подачи заявления. Время рассмотрения и принятия решения, а также официального ответа, занимает не более 1 часа. За исключением особых случаев, когда происходит рассмотрение и раскрытие особо сложных дел, где присутствует конфликт сторон. Максимальное время рассмотрения такого дела не более 48 часов, после чего будет принято окончательное решение, которое не подлежит обжалованию.)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.6]</span>
+                <span class="rule-brief">Администратор сервера — это ответственное лицо, являющееся гарантом соблюдения прав и свобод игрока. Защитником своей и чужой чести и достоинства, а также репутации сервера. Несёт функции, обязанности и права. Имеет в руках исполнительные и судебные полномочия, а также напрямую заинтересован в незамедлительном решении любых проблем при их обнаружении или известных ему.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Администратор не имеет неприкосновенности и иммунитета перед правилами. <span class="highlight">ВСЕ РАВНЫ!</span>)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.7]</span>
+                <span class="rule-brief">Наказания и санкции как таковые могут быть абсолютно разнообразными и зависят от конкретной ситуации. Также на приговор влияют смягчающие и отягчающие обстоятельства.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(Если количество накопившихся предупреждений в общей сложности за всё время составит более чем 5 штук, то выдаётся перманентный бан. [Предупреждения можно аннулировать уплатой штрафа ресурсами админам или же исправительными работами.])</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.8]</span>
+                <span class="rule-brief">Каждый имеет право на самооборону.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">(При нарушении правил против вас вы так же можете нарушить их в отношении обидчика в том случае, если ответ будет равносильный.)</div>
+            </div>
+        </details>
+
+        <details class="rule-item">
+            <summary>
+                <span class="rule-num">[2.9]</span>
+                <span class="rule-brief">Всего существует 4 типа игроков на сервере.</span>
+            </summary>
+            <div class="rule-detail">
+                <div class="explanation">
+                    <ul class="role-list">
+                        <li><span class="role-creator">[СОЗДАТЕЛЬ]:</span> Руководящая должность, определяет курс развития сервера, всесильный владелец.</li>
+                        <li><span class="role-headmod">[ГЛАВНЫЙ МОДЕРАТОР]:</span> Заместитель создателя со схожими полномочиями, заведует сервером в отсутствии последнего.</li>
+                        <li><span class="role-jrmod">[МЛАДШИЙ МОДЕРАТОР]:</span> Игрок, обеспечивающий порядок, наделённый минимальным количеством прав для решения проблем быстро и на месте.</li>
+                        <li><span class="role-player">[УЧАСТНИК]:</span> Классический игрок.</li>
+                    </ul>
+                    (Если младший модератор нарушит какое-либо правило, наказание за которое будет оценено как бан, или получит более 3 предупреждений — его разжалуют.)
+                </div>
+            </div>
+        </details>
+
+        <div class="flourish">❧</div>
+
+        <div class="footer">
+            <div class="date">Последняя редакция: 14 мая 2026 года</div>
+            <div class="motto">✦ Играйте честно. Уважайте друг друга. ✦</div>
+        </div>
+    </div>
+</body>
+</html>
